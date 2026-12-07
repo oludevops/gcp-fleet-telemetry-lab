@@ -1,0 +1,35 @@
+{
+  "displayName": "Robot telemetry delivery backlog",
+  "severity": "ERROR",
+  "combiner": "OR",
+  "alertStrategy": {
+    "notificationPrompts": [
+      "OPENED",
+      "CLOSED"
+    ]
+  },
+  "conditions": [
+    {
+      "displayName": "Robot telemetry backlog > 60s",
+      "conditionThreshold": {
+        "filter": "resource.type = \"pubsub_subscription\" AND resource.labels.subscription_id = \"robot-telemetry-push\" AND metric.type = \"pubsub.googleapis.com/subscription/oldest_unacked_message_age\"",
+        "aggregations": [
+          {
+            "alignmentPeriod": "60s",
+            "perSeriesAligner": "ALIGN_MAX"
+          }
+        ],
+        "comparison": "COMPARISON_GT",
+        "thresholdValue": 60,
+        "duration": "60s",
+        "trigger": {
+          "count": 1
+        }
+      }
+    }
+  ],
+  "documentation": {
+    "mimeType": "text/markdown",
+    "content": "## Robot telemetry delivery backlog\nMessages on subscription `robot-telemetry-push` have been waiting more than 60 seconds.\n\n**Likely causes**\n1. Pub/Sub cannot call Cloud Run (HTTP 403): check that `pubsub-invoker` has `roles/run.invoker` on `telemetry-ingest`.\n2. Cloud Run is failing (HTTP 5xx): check the service logs and the Cloud SQL connection.\n\n**First checks**\n- Service logs: `gcloud run services logs read telemetry-ingest --limit=30`\n- Dead-lettered messages: `gcloud pubsub subscriptions pull robot-telemetry-dlq-sub --limit=5`"
+  }
+}

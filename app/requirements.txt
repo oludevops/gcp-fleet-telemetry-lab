@@ -1,0 +1,4 @@
+flask
+gunicorn
+sqlalchemy
+cloud-sql-python-connector[pg8000]
